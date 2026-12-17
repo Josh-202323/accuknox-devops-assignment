@@ -1,28 +1,131 @@
-# Cow wisdom web server
+# Wisecow Application – DevOps Assignment
 
-## Prerequisites
+A containerized Wisecow application deployed on Kubernetes with an automated Docker build and push pipeline using GitHub Actions.
 
+## Technologies Used
+
+- Docker
+- Kubernetes
+- Git and GitHub
+- GitHub Actions
+- GitHub Container Registry (GHCR)
+- Ubuntu
+- Bash Scripting
+
+## Project Structure
+
+```text
+wisecow/
+├── .github/workflows/docker-build.yml
+├── k8s/
+│   ├── deployment.yaml
+│   └── service.yaml
+├── scripts/
+│   ├── system_health.sh
+│   └── app_health_check.sh
+├── Dockerfile
+├── wisecow.sh
+└── README.md
 ```
-sudo apt install fortune-mod cowsay -y
+
+## 1. Docker Setup
+
+Build the image:
+
+```bash
+docker build -t wisecow:v1 .
 ```
 
-## How to use?
+Run the container:
 
-1. Run `./wisecow.sh`
-2. Point the browser to server port (default 4499)
+```bash
+docker run -d --name wisecow-app -p 4499:4499 wisecow:v1
+```
 
-## What to expect?
-![wisecow](https://github.com/nyrahul/wisecow/assets/9133227/8d6bfde3-4a5a-480e-8d55-3fef60300d98)
+Access: http://localhost:4499
 
-# Problem Statement
-Deploy the wisecow application as a k8s app
+## 2. Kubernetes Deployment
 
-## Requirement
-1. Create Dockerfile for the image and corresponding k8s manifest to deploy in k8s env. The wisecow service should be exposed as k8s service.
-2. Github action for creating new image when changes are made to this repo
-3. [Challenge goal]: Enable secure TLS communication for the wisecow app.
+```bash
+kubectl apply -f k8s/deployment.yaml
+kubectl apply -f k8s/service.yaml
+```
 
-## Expected Artifacts
-1. Github repo containing the app with corresponding dockerfile, k8s manifest, any other artifacts needed.
-2. Github repo with corresponding github action.
-3. Github repo should be kept private and the access should be enabled for following github IDs: nyrahul
+Verify:
+
+```bash
+kubectl get pods
+kubectl get services
+```
+
+Access using port forwarding:
+
+```bash
+kubectl port-forward service/wisecow-service 18080:4499
+```
+
+Open http://localhost:18080
+
+## 3. GitHub Actions CI Pipeline
+
+The workflow runs when changes are pushed to the main branch.
+
+Pipeline steps:
+
+1. Checkout source code.
+2. Set up Docker Buildx.
+3. Authenticate with GitHub Container Registry.
+4. Build the Docker image.
+5. Push the image to GHCR.
+
+Docker image:
+
+```text
+ghcr.io/josh-202323/accuknox-devops-assignment:latest
+```
+
+## 4. Bash Scripts
+
+### System Health Monitoring
+
+File: `scripts/system_health.sh`
+
+Displays CPU, memory, disk usage and system uptime.
+
+Run:
+
+```bash
+bash scripts/system_health.sh
+```
+
+### Application Health Check
+
+File: `scripts/app_health_check.sh`
+
+Checks whether the application is responding.
+
+Run:
+
+```bash
+bash scripts/app_health_check.sh http://localhost:4499
+```
+
+## 5. GitHub Repository
+
+Repository: https://github.com/Josh-202323/accuknox-devops-assignment
+
+GHCR Package: https://github.com/users/Josh-202323/packages/container/package/accuknox-devops-assignment
+
+## 6. Implementation Status
+
+- Docker image build and container execution completed.
+- Kubernetes deployment with two replicas configured.
+- Kubernetes service configured.
+- Local application access verified using port forwarding.
+- GitHub Actions build and push workflow successful.
+- Docker image published to GHCR.
+- Bash monitoring and health-check scripts included.
+
+## Note
+
+TLS configuration and automatic deployment to a remote Kubernetes cluster are not implemented in this version.
